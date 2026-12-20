@@ -221,3 +221,76 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------- Added by MSF Nexus planning documents ----------
+# ---------- Python ----------
+*.py[cod]
+pip-wheel-metadata/
+.python-version
+
+# ---------- Virtual environments ----------
+.venv/
+
+# ---------- Debian packaging build output ----------
+debian/.debhelper/
+debian/*.debhelper*
+debian/*.substvars
+debian/files
+debian/msf-nexus/
+debian/debhelper-build-stamp
+packaging/debian/.debhelper/
+packaging/debian/*.substvars
+packaging/debian/files
+packaging/debian/msf-nexus/
+*.deb
+*.udeb
+*.buildinfo
+*.changes
+*.dsc
+*.orig.tar.*
+*.debian.tar.*
+
+# ---------- Editors and IDEs ----------
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ---------- Application runtime data (never commit) ----------
+*.sqlite
+*.sqlite3
+*.db
+*.log.*
+audit*.jsonl
+runtime/
+reports/output/
+
+# ---------- Generated Metasploit resource scripts ----------
+*.rc.generated
+msf-nexus-*.rc
+
+# ---------- Secrets and credentials (never commit) ----------
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+*.gpg
+*.asc
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+secrets/
+credentials*
+*.token
+*.secret
+
+# ---------- Spike scratch output ----------
+spikes/**/output/
+spikes/**/*.tmp

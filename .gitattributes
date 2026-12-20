@@ -1,0 +1,15 @@
+# Keep line endings identical on Windows, Linux and in Debian packages.
+* text=auto eol=lf
+
+*.sh   text eol=lf
+*.py   text eol=lf
+*.md   text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+
+# Binary files
+*.png  binary
+*.jpg  binary
+*.ico  binary
+*.zip  binary
+*.deb  binary

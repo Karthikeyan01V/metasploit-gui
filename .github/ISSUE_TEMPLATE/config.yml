@@ -1,0 +1,7 @@
+# Replace OWNER with your GitHub username if you commit this file by hand.
+# scripts/publish_docs_to_github.py does this for you.
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability (private)
+    url: https://github.com/Karthikeyan01V/metasploit-gui/security/advisories/new
+    about: Do not open a public issue for security problems. Use private vulnerability reporting.

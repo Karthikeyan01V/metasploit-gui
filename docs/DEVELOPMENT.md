@@ -8,6 +8,8 @@
 sudo apt update
 sudo apt install git python3 python3-venv python3-pip \
   python3-pyside6.qtcore python3-pyside6.qtgui python3-pyside6.qtwidgets
+# Only needed to run the tests (pytest-qt uses Qt's test module):
+sudo apt install python3-pyside6.qttest
 ```
 
 Kali and recent Debian protect the system Python (PEP 668), so always use a virtual environment. `--system-site-packages` lets it see the distribution's PySide6, which matches what the `.deb` will use:

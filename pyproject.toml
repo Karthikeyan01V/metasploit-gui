@@ -1,0 +1,100 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "msf-nexus"
+dynamic = ["version"]
+description = "Free, open-source desktop GUI for the Metasploit Framework on Kali Linux and Debian-based distributions"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "Karthikeyan V" }]
+keywords = ["metasploit", "penetration-testing", "gui", "pyside6", "kali"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: Information Technology",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Security",
+]
+# PySide6 only (LGPL). Never PyQt or PySide2. See docs/adr/0002-python-and-pyside6.md.
+# 6.8 is the lowest version among the supported distributions (Debian 13).
+dependencies = ["PySide6>=6.8"]
+
+[project.optional-dependencies]
+# Keep this list in sync with the "Install development tools" step in
+# .github/workflows/ci.yml, which installs them without pulling PySide6 from PyPI.
+dev = [
+    "pytest>=8.0",
+    "pytest-qt>=4.4",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pip-audit>=2.7",
+]
+
+[project.scripts]
+msf-nexus = "msf_nexus.main:main"
+
+[project.urls]
+Homepage = "https://github.com/Karthikeyan01V/metasploit-gui"
+Issues = "https://github.com/Karthikeyan01V/metasploit-gui/issues"
+
+[tool.setuptools.dynamic]
+version = { attr = "msf_nexus.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"msf_nexus.resources" = ["*.qss"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+# Maintainer tooling from the planning PR; not application code. Lint it in its own PR.
+extend-exclude = ["scripts"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # import sorting
+    "B",    # bugbear
+    "UP",   # pyupgrade
+    "N",    # naming
+    "S",    # bandit security rules (shell=True, eval, exec, pickle, ...)
+    "SIM",  # simplifications
+    "RUF",  # ruff-specific
+]
+
+# The UI deliberately uses the en dash in "Planned – Not Implemented".
+allowed-confusables = ["–"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use assert, run the CLI in a child interpreter, and set open
+# permissions on purpose to prove the code tightens them.
+"tests/**" = ["S101", "S103", "S603", "S108"]
+
+[tool.ruff.lint.pep8-naming]
+# Qt overrides use camelCase names.
+extend-ignore-names = ["closeEvent", "showEvent"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+strict = true
+warn_unreachable = true
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+qt_api = "pyside6"

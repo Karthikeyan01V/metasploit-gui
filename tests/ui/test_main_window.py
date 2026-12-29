@@ -164,3 +164,21 @@ def _all_text(widget: object) -> str:
 
     assert isinstance(widget, QWidget)
     return "\n".join(label.text() for label in widget.findChildren(QLabel))
+
+
+def test_sigterm_quits_the_event_loop(qtbot: QtBot, qapp: QApplication) -> None:
+    import os
+    import signal
+
+    from msf_nexus.app import install_signal_handlers
+
+    old_int = signal.getsignal(signal.SIGINT)
+    old_term = signal.getsignal(signal.SIGTERM)
+    try:
+        install_signal_handlers(qapp)
+        QTimer.singleShot(100, lambda: os.kill(os.getpid(), signal.SIGTERM))
+        QTimer.singleShot(5000, lambda: qapp.exit(99))  # safety net if the handler fails
+        assert qapp.exec() == 0
+    finally:
+        signal.signal(signal.SIGINT, old_int)
+        signal.signal(signal.SIGTERM, old_term)

@@ -19,6 +19,7 @@ git clone https://github.com/Karthikeyan01V/metasploit-gui.git
 cd metasploit-gui
 python3 -m venv --system-site-packages .venv
 source .venv/bin/activate
+pip install --upgrade pip   # the venv's bundled pip can have known vulnerabilities
 pip install -e ".[dev]"
 ```
 

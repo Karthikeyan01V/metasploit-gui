@@ -113,6 +113,7 @@ git clone https://github.com/Karthikeyan01V/metasploit-gui.git
 cd metasploit-gui
 python3 -m venv --system-site-packages .venv
 source .venv/bin/activate
+pip install --upgrade pip
 pip install -e ".[dev]"
 msf-nexus
 ```

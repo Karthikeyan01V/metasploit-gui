@@ -2,7 +2,7 @@
 
 Thank you for your interest. MSF Nexus is a security tool, so we favour small, well-tested, well-explained changes over large ones.
 
-> **Current stage:** planning. Until the first implementation task is merged, contributions are limited to documentation and design review. Open an issue to discuss before starting anything larger.
+> **Current stage:** pre-alpha. The v0.1 desktop shell exists (TASK-001). Open an issue to discuss before starting anything larger.
 
 ## Ground rules
 

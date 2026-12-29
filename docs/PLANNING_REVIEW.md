@@ -218,8 +218,8 @@ Dependency licences to record in `THIRD_PARTY_NOTICES` when adopted: `pyte` is L
 A release is accepted when **all** of the following are true:
 
 1. `git clone`, create a virtual environment, `pip install -e ".[dev]"`, then `msf-nexus` (or `python -m msf_nexus`) opens a window on Kali, Debian 13 and Ubuntu 26.04.
-2. The window has navigation for Dashboard, Console, Modules, Payloads, Sessions, Jobs, Assessments, Reports, Settings and Security Center. Pages other than Dashboard and Settings show a clearly labelled **"Planned — not implemented"** placeholder.
-3. The Dashboard shows only facts it can really determine: application version, OS and distribution, architecture, Python and Qt versions. The Metasploit fields display **"Not checked yet (arrives in v0.2)"**, not fake data.
+2. The window has navigation for Dashboard, Console, Modules, Payloads, Sessions, Jobs, Assessments, Reports, Settings and Security Center. Pages other than Dashboard and Settings show a clearly labelled **"Planned – Not Implemented"** placeholder.
+3. The Dashboard shows only facts it can really determine: application version, OS and distribution, architecture, Python and Qt versions. The Metasploit fields display **"Not checked yet – Planned for v0.2"**, not fake data.
 4. `msf-nexus --version` prints the version and exits without opening a window.
 5. The application refuses to start as root unless `--allow-root` is given, and prints why.
 6. The application makes **no network connections** and starts **no subprocesses**.

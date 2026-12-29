@@ -2,7 +2,7 @@
 
 **A free, open-source desktop interface for the Metasploit Framework on Kali Linux and Debian-based systems.**
 
-> **Status: pre-alpha, planning stage. There is no working application yet.** This repository currently contains the design, architecture and plan. Nothing here should be used for real assessments. Features are listed as **Planned** until they are built and tested.
+> **Status: pre-alpha (v0.1 in development).** The desktop shell runs: a window with navigation, a Dashboard of local system facts and a read-only Settings page. **It does not talk to Metasploit yet.** Nothing here should be used for real assessments. Features are listed as **Planned** until they are built and tested.
 
 *MSF Nexus is an independent project. It is not affiliated with, endorsed by or sponsored by Rapid7. Metasploit is a registered trademark of Rapid7. Kali Linux is a trademark of OffSec.*
 
@@ -21,7 +21,8 @@ The goal is to make Metasploit easier to operate without having to memorise comm
 
 | Area | Status |
 |---|---|
-| Dashboard (framework, database and backend health, system information) | Planned |
+| Dashboard: system information (application, OS, distribution, architecture, Python, PySide6, Qt) | Prototype |
+| Dashboard: framework, database and backend health | Planned |
 | Integrated Metasploit console | Planned |
 | Module Explorer (search, filters, metadata, options, references, compatibility) | Planned |
 | Dynamic configuration engine (forms generated from framework metadata) | Planned |
@@ -29,7 +30,8 @@ The goal is to make Metasploit easier to operate without having to memorise comm
 | Sessions and Jobs (view and safely manage) | Planned |
 | Assessments with scope, notes and activity history | Planned |
 | Reports (Markdown and HTML first) | Planned |
-| Settings, diagnostics and Security Center | Planned |
+| Settings (read-only view of storage locations and logging) | Prototype |
+| Editable settings, diagnostics and Security Center | Planned |
 | Debian `.deb` package | Planned |
 
 See [ROADMAP.md](ROADMAP.md) for the staged plan and honest time estimates.
@@ -90,7 +92,7 @@ MSF Nexus will not bundle Metasploit. It will locate your existing installation,
 | [docs/adr/](docs/adr/) | Architecture Decision Records (currently Proposed) |
 | [docs/spikes/SPIKES.md](docs/spikes/SPIKES.md) | De-risking experiments S-001 to S-003 |
 | [docs/INSTALLATION.md](docs/INSTALLATION.md) | Installation (planned) |
-| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Development setup (planned) |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Development setup and everyday commands |
 | [docs/RELEASE_PROCESS.md](docs/RELEASE_PROCESS.md) | Release checklist (planned) |
 | [docs/GITHUB_SETUP_GUIDE.md](docs/GITHUB_SETUP_GUIDE.md) | Step-by-step repository setup |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community standards |
@@ -102,7 +104,20 @@ Python 3.11+, PySide6 (Qt for Python), Metasploit RPC and a pseudo-terminal for 
 
 ## Development
 
-A working development setup arrives with the first implementation task (TASK-001). Until then, contributions are limited to documentation and design review. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Run the current development build on Kali or Debian 13:
+
+```bash
+sudo apt install git python3 python3-venv python3-pip \
+  python3-pyside6.qtcore python3-pyside6.qtgui python3-pyside6.qtwidgets
+git clone https://github.com/Karthikeyan01V/metasploit-gui.git
+cd metasploit-gui
+python3 -m venv --system-site-packages .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+msf-nexus
+```
+
+MSF Nexus refuses to run as root. Run it as your normal user. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for tests and checks, and [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ## License
 

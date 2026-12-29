@@ -1,6 +1,6 @@
 # Development Guide
 
-> **Status: Planned.** The working setup arrives with TASK-001 (see `PLANNING_REVIEW.md` section 7). This page records the intended workflow so everyone, human or AI, starts from the same assumptions.
+> **Status: Prototype.** The setup below works since TASK-001 (issue #6). The fake RPC server, fixtures and integration suite described further down arrive with v0.2.
 
 ## Prerequisites (Kali or Debian)
 
@@ -13,12 +13,16 @@ sudo apt install git python3 python3-venv python3-pip \
 Kali and recent Debian protect the system Python (PEP 668), so always use a virtual environment. `--system-site-packages` lets it see the distribution's PySide6, which matches what the `.deb` will use:
 
 ```bash
-git clone https://github.com/<owner>/metasploit-gui.git
+git clone https://github.com/Karthikeyan01V/metasploit-gui.git
 cd metasploit-gui
 python3 -m venv --system-site-packages .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 ```
+
+If pip cannot see the distribution's PySide6, it downloads PySide6 from PyPI instead. That works too, but it is not what the `.deb` will use. CI installs with `pip install --no-deps -e .` and checks that PySide6 is loaded from `/usr/lib/python3/dist-packages`.
+
+Run MSF Nexus as your normal user. As root it exits with status 77 unless you pass `--allow-root`, which is not recommended.
 
 ## Everyday commands
 
@@ -30,18 +34,19 @@ pip install -e ".[dev]"
 | Lint | `ruff check .` |
 | Format check | `ruff format --check .` |
 | Type check | `mypy src` |
-| Dependency audit | `pip-audit` |
+| Dependency audit | `pip-audit` (CI runs `pip-audit --local --skip-editable`) |
+| Where are my logs? | `~/.local/state/msf-nexus/msf-nexus.log` (mode 0600) |
 
 ## Testing layers
 
 | Suite | Needs Metasploit? | Where |
 |---|---|---|
-| Unit | No | `tests/unit/` |
+| Unit (including the import-layering test) | No | `tests/unit/` |
 | UI (pytest-qt, offscreen) | No | `tests/ui/` |
-| Security | Mostly no | `tests/security/` |
-| Integration | **Yes**, opt-in, marked | `tests/integration/` |
+| Security (no network, no subprocess, no eval) | No | `tests/security/` |
+| Integration (from v0.2) | **Yes**, opt-in, marked | `tests/integration/` |
 
-Most logic is tested against the **fake RPC server** and recorded fixtures in `tests/fixtures/rpc/`, so you can develop without running Metasploit.
+From v0.2, most logic is tested against the **fake RPC server** and recorded fixtures in `tests/fixtures/rpc/`, so you can develop without running Metasploit.
 
 ## Working with a real Metasploit
 

@@ -625,6 +625,21 @@ metasploit-gui/
 
 Folders that are not needed yet are not created. Each appears in the milestone that first uses it.
 
+**What exists after TASK-001 (v0.1, Prototype):**
+
+| Path | Contents |
+|---|---|
+| `main.py`, `__main__.py` | CLI (`--version`, `--allow-root`), root guard, umask 077, XDG directories, logging |
+| `app.py` | Composition root: `QApplication`, dark theme, main window |
+| `core/paths.py`, `core/logging_setup.py` | XDG paths (0700 dirs, 0600 files), rotating redacting log |
+| `domain/system_info.py` | `SystemInfo` dataclass |
+| `integration/detection/system_probe.py` | Reads `platform`, `/etc/os-release` and the PySide6 version. No subprocess, no network |
+| `services/system_info.py` | Use case behind the Dashboard |
+| `ui/` | Main window, sidebar, Dashboard, read-only Settings, placeholder pages, About dialog |
+| `resources/dark.qss` | Dark stylesheet |
+
+`tests/unit/test_layering.py` enforces the dependency rules in section 2, and `tests/security/test_forbidden_apis.py` forbids subprocess, network, `eval`/`exec`, `pickle` and `shell=True` in application code.
+
 ---
 
 ## 9. Concurrency model

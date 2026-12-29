@@ -36,23 +36,28 @@ BACKUP_COUNT = 5
 LOG_FORMAT = "%(asctime)s %(levelname)s %(name)s: %(message)s"
 REDACTED = "***REDACTED***"
 
-# key=value, key: value and "key": "value" forms for common secret names.
+# key=value, key: value and "key": "value" forms for common secret names,
+# including prefixed names such as msf_password, db-password or rpc_pass.
 _REDACT_NAMES = (
     r"pass(?:word|wd|phrase)?|secret|token|api[_-]?key|access[_-]?key|"
     r"private[_-]?key|auth(?:orization)?|credentials?|cookie|session[_-]?id"
 )
 _KEY_VALUE = re.compile(
     rf"""(?ix)
-    (?P<key>["']?\b(?:{_REDACT_NAMES})\b["']?)
+    (?P<key>(?:(?<=[_-])|\b)(?:{_REDACT_NAMES})\b["']?)
     (?P<sep>\s*[:=]\s*)
     (?P<value>(?:(?:bearer|basic)\s+)?(?:"[^"]*"|'[^']*'|[^\s,;&]+))
     """
 )
 _BEARER = re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}")
+# Credentials embedded in a URL: scheme://user:password@host
+# Anchored on the literal "://" so matching stays linear on long input.
+_URL_USERINFO = re.compile(r"://([^\s/@:]*):[^\s/@]*@")
 
 
 def redact(text: str) -> str:
     """Mask values that look like credentials in ``text``."""
+    text = _URL_USERINFO.sub(lambda m: f"://{m.group(1)}:{REDACTED}@", text)
     text = _KEY_VALUE.sub(lambda m: f"{m.group('key')}{m.group('sep')}{REDACTED}", text)
     return _BEARER.sub(lambda m: f"{m.group(1)} {REDACTED}", text)
 

@@ -38,6 +38,14 @@ def test_log_file_and_directory_are_private(log_file: Path) -> None:
         ('{"api_key": "sk-live-xyz"}', "sk-live-xyz"),
         ("Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.payload", "eyJhbGciOiJIUzI1NiJ9"),
         ("SECRET=s3cr3t;other=1", "s3cr3t"),
+        # Prefixed names (review finding: these leaked before).
+        ("msf_password=abc123", "abc123"),
+        ("db-password: abc123", "abc123"),
+        ("rpc_pass=abc123", "abc123"),
+        ("MSF_RPC_TOKEN=abc123", "abc123"),
+        # Credentials inside a URL (review finding: these leaked before).
+        ("url=http://msf:hunter2@127.0.0.1:55553/api", "hunter2"),
+        ("connecting to https://admin:S3cret@host/x", "S3cret"),
     ],
 )
 def test_redact_masks_secrets(text: str, leaked: str) -> None:
@@ -46,9 +54,43 @@ def test_redact_masks_secrets(text: str, leaked: str) -> None:
     assert REDACTED in result
 
 
-def test_redact_leaves_ordinary_text_alone() -> None:
-    text = "Loaded 10 pages; kernel 6.12; passed checks"
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Loaded 10 pages; kernel 6.12; passed checks",
+        "passed=3 bypass=0 compass=north",
+        "see https://github.com/Karthikeyan01V/metasploit-gui",
+        "contact user@example.org",
+    ],
+)
+def test_redact_leaves_ordinary_text_alone(text: str) -> None:
     assert redact(text) == text
+
+
+def test_redact_keeps_url_host_visible() -> None:
+    assert (
+        redact("http://msf:pw@127.0.0.1:55553/api") == f"http://msf:{REDACTED}@127.0.0.1:55553/api"
+    )
+
+
+@pytest.mark.parametrize(
+    "hostile",
+    [
+        "a_" * 50_000 + "x",
+        "a-" * 50_000 + "passwordx",
+        "http" + "a" * 100_000,
+        "://a" * 50_000,
+        "password" + " " * 100_000,
+        "x" * 200_000,
+    ],
+)
+def test_redact_is_linear_on_hostile_input(hostile: str) -> None:
+    """Crafted log text must not stall logging (regex backtracking)."""
+    import time
+
+    start = time.perf_counter()
+    redact(hostile)
+    assert time.perf_counter() - start < 0.5
 
 
 def test_secrets_never_reach_the_file(log_file: Path) -> None:

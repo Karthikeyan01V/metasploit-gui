@@ -1,0 +1,110 @@
+# Baseline CI for TASK-001 (issue #6).
+#
+# Runs lint, format check, type check, tests and a dependency audit inside the
+# distributions MSF Nexus targets, using each distribution's own PySide6
+# (docs/PLANNING_REVIEW.md section 3, ADR 0002).
+#
+# Not yet covered (tracked in issue #7): CodeQL, and making these checks
+# required status checks on main.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Read-only by default. No job needs to write.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  checks:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Debian 13 (trixie)
+            image: debian:trixie
+          - name: Ubuntu 26.04 LTS
+            image: ubuntu:26.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      QT_QPA_PLATFORM: offscreen
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+
+    steps:
+      - name: Install system packages (Python and the distribution's PySide6)
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates git \
+            python3 python3-venv python3-pip \
+            python3-pyside6.qtcore python3-pyside6.qtgui python3-pyside6.qtwidgets \
+            fonts-dejavu-core
+
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create a virtual environment that sees the distribution's PySide6
+        run: |
+          python3 -m venv --system-site-packages /opt/venv
+          echo "/opt/venv/bin" >> "$GITHUB_PATH"
+
+      - name: Install MSF Nexus (without pulling PySide6 from PyPI)
+        run: pip install --no-deps -e .
+
+      # Same list as the "dev" extra in pyproject.toml. It is repeated here so
+      # pip cannot replace the distribution's PySide6 with a PyPI build.
+      - name: Install development tools
+        run: pip install "pytest>=8.0" "pytest-qt>=4.4" "ruff>=0.6" "mypy>=1.11" "pip-audit>=2.7"
+
+      - name: Show versions
+        run: |
+          python --version
+          python -c "import PySide6; print('PySide6', PySide6.__version__, 'from', PySide6.__file__)"
+          msf-nexus --version
+
+      - name: Confirm PySide6 comes from the distribution
+        run: |
+          python - <<'EOF'
+          import sys, PySide6
+          location = PySide6.__file__
+          if not location.startswith("/usr/lib/python3/dist-packages/"):
+              sys.exit(f"PySide6 was loaded from {location}, not from the distribution")
+          print("OK:", location)
+          EOF
+
+      - name: Ruff lint
+        run: ruff check --output-format=github .
+
+      - name: Ruff format check
+        run: ruff format --check .
+
+      - name: Mypy
+        run: mypy src
+
+      - name: Pytest
+        run: pytest -q
+
+      # Audits the packages pip installed into the virtual environment.
+      # Distribution packages (including PySide6) are patched through apt and
+      # tracked by the distribution's security team, so they are excluded.
+      - name: pip-audit
+        run: pip-audit --local --skip-editable

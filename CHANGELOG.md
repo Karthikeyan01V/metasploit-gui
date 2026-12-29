@@ -28,6 +28,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `scripts/publish_docs_to_github.py`: publishes the documents through a branch and pull request, never overwriting existing files (dry run by default).
 - `.gitignore` for Python, Debian packaging, editor files and secret-like files.
 
+### Fixed
+- Week 1 review: log redaction now masks prefixed secret names (`msf_password`, `db-password`, `rpc_pass`) and passwords inside URLs (`scheme://user:password@host`), and every redaction pattern runs in linear time on hostile input.
+- Week 1 review: the forbidden-API test now also catches `QProcess`, `QDesktopServices`, `webbrowser`, `pty`, every `os.exec*`/`os.spawn*`/`os.posix_spawn*`/`os.forkpty` call, `from os import system` and `importlib.import_module`.
+- Week 1 review: the layering test resolved relative imports inside a package's `__init__.py` one level too high, so a forbidden import there could go undetected.
+
 ### Notes
 - The application is **pre-alpha**. It does not detect, start or talk to Metasploit yet (v0.2).
 - The repository's existing `LICENSE` (BSD 3-Clause, copyright 2026 Karthikeyan V) is kept unchanged. The planning documents were written to be compatible with it.

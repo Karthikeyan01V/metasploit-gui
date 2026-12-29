@@ -50,15 +50,23 @@ class Violation:
     reason: str
 
 
-def imported_names(tree: ast.AST, module: str) -> list[str]:
+def imported_names(tree: ast.AST, module: str, is_package: bool = False) -> list[str]:
+    """Absolute names of everything ``module`` imports.
+
+    Relative imports resolve against the module's package: the module itself
+    for an ``__init__.py`` (``is_package``), otherwise its parent.
+    """
     names: list[str] = []
-    package = module.rsplit(".", 1)[0]
+    package = module if is_package else module.rsplit(".", 1)[0]
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             names.extend(alias.name for alias in node.names)
         elif isinstance(node, ast.ImportFrom):
             if node.level:  # relative import: resolve against the package
                 base = package.split(".")
+                if node.level - 1 >= len(base):
+                    names.append("<relative import beyond top-level package>")
+                    continue
                 base = base[: len(base) - node.level + 1]
                 names.append(".".join([*base, node.module] if node.module else base))
             elif node.module:
@@ -73,7 +81,7 @@ def layer_of(module: str) -> str | None:
     return parts[1]
 
 
-def check_module(module: str, source: str) -> list[Violation]:
+def check_module(module: str, source: str, is_package: bool = False) -> list[Violation]:
     layer = layer_of(module)
     if layer is None or layer in COMPOSITION_ROOTS:
         return []
@@ -81,7 +89,10 @@ def check_module(module: str, source: str) -> list[Violation]:
         return [Violation(module, "", f"unknown layer {layer!r}: add it to ARCHITECTURE.md")]
 
     violations: list[Violation] = []
-    for name in imported_names(ast.parse(source), module):
+    for name in imported_names(ast.parse(source), module, is_package):
+        if name.startswith("<"):
+            violations.append(Violation(module, name, "invalid relative import"))
+            continue
         if name == ROOT or name.startswith(ROOT + "."):
             target = layer_of(name) or ""
             if target in COMPOSITION_ROOTS:
@@ -99,6 +110,7 @@ def check_module(module: str, source: str) -> list[Violation]:
 
 
 def all_modules() -> list[tuple[str, Path]]:
+    """(dotted module name, path) for every source file. ``ui/__init__.py`` -> ``msf_nexus.ui``."""
     result = []
     for path in sorted(SRC.rglob("*.py")):
         rel = path.relative_to(SRC.parent).with_suffix("")
@@ -118,7 +130,8 @@ def test_source_tree_found() -> None:
 def test_project_respects_layering() -> None:
     violations: list[Violation] = []
     for module, path in all_modules():
-        violations.extend(check_module(module, path.read_text(encoding="utf-8")))
+        is_package = path.name == "__init__.py"
+        violations.extend(check_module(module, path.read_text(encoding="utf-8"), is_package))
     assert violations == [], "\n".join(f"{v.module}: {v.reason} ({v.imported})" for v in violations)
 
 
@@ -152,3 +165,21 @@ def test_checker_accepts_allowed_imports() -> None:
         "from msf_nexus.services.system_info import get_system_info\nfrom msf_nexus import APP_NAME"
     )
     assert check_module("msf_nexus.ui.ok", ok) == []
+
+
+# Review finding: relative imports inside a package's __init__.py were resolved
+# one level too high, so a forbidden import there could slip through.
+@pytest.mark.parametrize(
+    ("module", "source", "should_flag"),
+    [
+        ("msf_nexus.integration.detection", "from ...ui import widgets", True),
+        ("msf_nexus.integration.detection", "from .. import backend", False),
+        ("msf_nexus.ui", "from . import widgets", False),
+        ("msf_nexus.ui", "from ..integration import detection", True),
+        ("msf_nexus.domain", "from ..core import paths", True),
+        ("msf_nexus.ui", "from ....x import y", True),
+    ],
+)
+def test_relative_imports_in_package_init(module: str, source: str, should_flag: bool) -> None:
+    flagged = bool(check_module(module, source, is_package=True))
+    assert flagged is should_flag, check_module(module, source, is_package=True)

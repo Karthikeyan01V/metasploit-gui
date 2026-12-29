@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   - PySide6 main window with a dark theme, a sidebar for all ten pages, and an About dialog with the licence and the non-affiliation notice.
   - Dashboard showing real local facts: application version, OS, kernel, distribution, architecture, Python, PySide6 and Qt versions. Metasploit shows "Not checked yet – Planned for v0.2".
   - Read-only Settings page listing storage locations and logging.
+  - Ctrl+C or SIGTERM in the terminal closes the window cleanly.
   - Console, Module Explorer, Payload Browser, Sessions, Jobs, Assessments, Reports and Security Center show "Planned – Not Implemented".
   - Tests (pytest, pytest-qt): version, root guard, XDG paths and permissions, logging, system probe, main window and navigation, import layering, and a ban on subprocess, network and `eval`/`exec` in application code.
   - Baseline GitHub Actions CI on Debian 13 and Ubuntu 26.04 containers with the distribution's PySide6: Ruff, Ruff format, mypy, pytest and pip-audit. Actions pinned by commit SHA, read-only permissions.
